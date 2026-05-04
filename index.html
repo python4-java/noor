@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    
+    <title>یک شیعه</title>
+    
+    <!-- PWA & Icons -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./assets/img/icon-192.png">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- 1. SIDEBAR & OVERLAY                       -->
+    <!-- ========================================== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+            <select id="tableSelector" class="table-selector" style="display: none; width: 100%; margin-bottom: 10px; padding: 8px; border-radius: 5px;"></select>
+            <h2 id="sidebarTitle">📖 عقاید</h2>
+            <div class="item-count" id="itemCount"></div>
+        </div>
+
+        <!-- Offline Management Section -->
+        <div id="offline-manager" style="padding: 15px; border-top: 1px solid #ccc; margin-top: 10px;">
+            <h4 style="margin-bottom: 10px; font-size: 14px;">دریافت برای مطالعه آفلاین</h4>
+            
+            <button id="installBtn" style="display: none; width: 100%; padding: 8px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                📱 نصب اپلیکیشن
+            </button>
+            
+            <button id="downloadCurrentBookBtn" style="width: 100%; padding: 8px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                ⬇️ دانلود کامل کتاب فعلی
+            </button>
+
+            <!-- دکمه بررسی بروزرسانی به اینجا (داخل سایدبار) منتقل شد -->
+            <button id="checkForUpdatesBtn" style="width: 100%; padding: 8px; background: #ff9800; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                🔄 بررسی بروزرسانی‌ها
+            </button>
+            
+            <div id="download-status" style="margin-top: 10px; font-size: 12px; color: #555; text-align: center;"></div>
+        </div>
+
+        <!-- Sidebar Search -->
+        <div class="sidebar-search">
+            <input type="text" id="sidebarSearch" placeholder="جستجو در فهرست..." autocomplete="off">
+        </div>
+        
+        <!-- Sidebar Items List -->
+        <div class="sidebar-list" id="sidebarList"></div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN WRAPPER                            -->
+    <!-- ========================================== -->
+    <div class="main-wrapper">
+        
+        <!-- Top Navigation Bar -->
+        <header class="top-bar">
+            <!-- Right Side (Toggle & Page Info) -->
+            <div class="top-bar-right">
+                <button class="sidebar-toggle" title="حالت مطالعه (تمام‌صفحه)">☰</button>
+                <span class="page-indicator hide-on-tools" id="pageIndicator"></span>
+            </div>
+
+            <!-- Left Side (Tools & Settings) -->
+            <div class="top-bar-left-wrapper">
+                <button class="tools-toggle-btn" id="toolsToggleBtn" title="نمایش/مخفی‌سازی ابزارها">⚙️</button>
+                
+                <div class="top-bar-left" id="topBarLeft">
+                    <div class="settings-dropdowns" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        
+                        <select id="fontSizeSelect" class="toolbar-select" title="اندازه فونت"></select>
+
+                        <select id="themeSelect" class="toolbar-select" title="رنگ تم">
+                            <option value="light">تم: روشن</option>
+                            <option value="sepia">تم: گرم (کاهی)</option>
+                            <option value="paper">تم: سرد (کاغذ)</option>
+                            <option value="dark1">تم: تاریک ۱</option>
+                            <option value="dark2">تم: تاریک ۲</option>
+                            <option value="dark3">تم: تاریک ۳</option>
+                        </select>
+
+                        <select id="textColorSelect" class="toolbar-select" title="رنگ متن">
+                            <option value="default">متن: پیش‌فرض تم</option>
+                            <option value="#000000">متن: سیاه خالص</option>
+                            <option value="#2b2b2b">متن: خاکستری تیره</option>
+                            <option value="#555555">متن: خاکستری متوسط</option>
+                            <option value="#808080">متن: خاکستری</option>
+                            <option value="#aaaaaa">متن: خاکستری روشن</option>
+                            <option value="#d4d4d4">متن: خیلی روشن</option>
+                            <option value="#ffffff">متن: سفید خالص</option>
+                        </select>
+
+                        <button id="fullscreenBtn" class="action-btn" title="تمام‌صفحه">⛶</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="content-area" id="contentArea">
+            <!-- Loading State -->
+            <div class="loading" id="loadingState">
+                <div class="loading-spinner"></div>
+                <span>در حال بارگذاری...</span>
+            </div>
+            
+            <!-- Actual Content -->
+            <div class="content-container" id="contentContainer" style="display:none;"></div>
+            
+            <!-- Error State -->
+            <div class="error-state" id="errorState" style="display:none;">
+                <h3>خطا در بارگذاری</h3>
+                <p id="errorMessage"></p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. FLOATING ACTION BUTTON                  -->
+    <!-- ========================================== -->
+    <button class="floating-restore" id="floatingRestore" title="نمایش منوها">☰</button>
+
+    <!-- ========================================== -->
+    <!-- 4. MODALS (پنجره‌های بازشو)                -->
+    <!-- ========================================== -->
+    <!-- پنجره بازشو (Modal) برای نمایش لیست بروزرسانی‌ها -->
+    <div id="updateModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center;">
+        <div class="modal-content" style="background: var(--bg-color, #fff); padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto;">
+            <h3 style="margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 10px;">لیست بروزرسانی‌ها</h3>
+            <div id="updateItemsList" style="margin: 15px 0;">
+                <!-- آیتم‌ها اینجا با جاوااسکریپت تولید می‌شوند -->
+            </div>
+            <button id="closeUpdateModal" style="width: 100%; padding: 8px; background: #555; color: white; border: none; border-radius: 4px; cursor: pointer;">بستن</button>
+        </div>
+    </div>
+
+    <!-- فراخوانی هسته مرکزی جاوااسکریپت به صورت ماژول -->
+    <script type="module" src="./assets/js/app.js"></script>
+	
+</body>
+</html>
