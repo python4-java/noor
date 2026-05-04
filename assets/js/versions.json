@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "versions": {
+    "app": "1.0.0",
+    "tables": {
+      "almizan": "1.0",
+      "nemoneh": "1.0",
+      "baran": "1.0",
+      "aqayed": "1.0",
+      "YekShia": "1.0"
+    }
+  }
+}
